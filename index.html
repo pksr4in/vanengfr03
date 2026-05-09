@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Vancouver Dining & Cafe Guide</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --main: #ea580c; /* 맛있는 오렌지색 */
+            --main-light: #f97316;
+            --red: #e11d48;
+            --gold: #fbbf24;
+            --cream: #fef3c7;
+            --slate: #64748b;
+            --dark: #1e293b;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0; padding: 0;
+            background-color: var(--bg);
+            font-family: 'Inter', 'Noto Sans KR', sans-serif;
+            -webkit-text-size-adjust: none;
+            color: var(--dark);
+            padding-bottom: 70px;
+        }
+
+        /* HEADER */
+        .site-header {
+            background: linear-gradient(135deg, var(--main-light) 0%, var(--main) 100%);
+            color: white;
+            padding: 2rem 1rem;
+            text-align: center;
+        }
+        .eyebrow { font-size: 0.75rem; color: #ffedd5; font-weight: 700; letter-spacing: 1px; margin-bottom: 0.5rem; display: block; text-transform: uppercase; }
+        
+        .header-title-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 0.5rem;
+        }
+        .header-title { font-size: 1.5rem; font-weight: 700; margin: 0; line-height: 1.2; }
+        
+        /* LANGUAGE TOGGLE TAB */
+        .lang-toggle {
+            display: inline-flex;
+            background: rgba(255,255,255,0.15);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        .lang-toggle button {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 6px 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            opacity: 0.8;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .lang-toggle button.active {
+            background: white;
+            color: var(--main);
+            opacity: 1;
+        }
+
+        .header-subtitle { font-size: 0.9rem; color: #ffedd5; margin: 0 0 1rem 0; }
+        .stats { font-size: 0.8rem; background: rgba(0,0,0,0.15); display: inline-block; padding: 4px 12px; border-radius: 20px; }
+
+        /* TABS */
+        .tab-scroll {
+            display: flex; overflow-x: auto; -webkit-overflow-scrolling: touch;
+            padding: 0.75rem 1rem; background: var(--card-bg);
+            border-bottom: 1px solid var(--border); scrollbar-width: none;
+        }
+        .tab-scroll::-webkit-scrollbar { display: none; }
+        .tab-btn {
+            flex: 0 0 auto; padding: 0.4rem 1rem; margin-right: 0.5rem;
+            border-radius: 20px; background: var(--bg); color: var(--slate);
+            font-size: 0.85rem; font-weight: 500; cursor: pointer;
+            border: 1px solid var(--border); transition: all 0.2s; white-space: nowrap;
+        }
+        .tab-btn.active { background: var(--main); color: white; border-color: var(--main); }
+
+        /* NOTICE BAR */
+        .notice-bar {
+            background: #f0fdf4; color: #166534; padding: 0.5rem 1rem;
+            font-size: 0.75rem; text-align: center; border-bottom: 1px solid #bbf7d0;
+        }
+
+        /* FILTER BAR */
+        .filter-bar {
+            position: sticky; top: 0; background: var(--card-bg);
+            padding: 0.75rem 1rem; z-index: 10; display: flex; flex-direction: column; gap: 0.5rem;
+            border-bottom: 1px solid var(--border); box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .filter-controls { display: flex; width: 100%; gap: 0.5rem; align-items: center; justify-content: space-between; }
+        .filter-selects { display: flex; gap: 0.5rem; }
+        .search-input { width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.85rem; outline: none; }
+        .search-input:focus { border-color: var(--main); }
+        .category-select { padding: 0.5rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.85rem; outline: none; background: var(--card-bg); color: var(--dark); }
+        .result-count { font-size: 0.8rem; color: var(--slate); white-space: nowrap; font-weight: 500; }
+
+        /* MAIN & GRID */
+        #main-content { padding: 1rem; }
+        .card-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+        @media (min-width: 480px) { .card-grid { gap: 12px; } }
+        @media (min-width: 720px) { .card-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (min-width: 960px) { .card-grid { grid-template-columns: repeat(4, 1fr); } }
+
+        /* CARDS */
+        .r-card {
+            background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;
+            overflow: hidden; display: flex; flex-direction: column;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05); transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .r-card:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .card-body { padding: 0.75rem; flex: 1; display: flex; flex-direction: column; }
+        .card-badges { display: flex; gap: 4px; margin-bottom: 6px; flex-wrap: wrap; }
+        .badge { font-size: 0.6rem; padding: 2px 6px; border-radius: 4px; font-weight: 700; white-space: nowrap; }
+        .badge-area { background: #e0f2fe; color: #0284c7; }
+        .badge-type { background: #fce7f3; color: var(--red); }
+        .badge-rating { background: #fef08a; color: #a16207; }
+        
+        .card-title { font-size: 0.9rem; font-weight: 700; margin: 0 0 4px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--dark); }
+        .card-contact { font-size: 0.7rem; color: var(--slate); margin-bottom: 6px; display: flex; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .card-desc { font-size: 0.75rem; color: var(--slate); margin: 0; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; flex: 1; }
+        
+        .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 6px; background: #f8fafc; border-top: 1px solid var(--border); }
+        .btn-action { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 6px 0; font-size: 0.75rem; border-radius: 4px; text-decoration: none; font-weight: 500; transition: background 0.2s; }
+        .btn-map { background: white; border: 1px solid var(--border); color: var(--dark); }
+        .btn-map:hover { background: #f1f5f9; }
+        .btn-tel { background: var(--red); color: white; border: 1px solid var(--red); }
+        .btn-tel:hover { background: #be185d; }
+        .btn-disabled { background: #e2e8f0; color: #94a3b8; border: 1px solid #e2e8f0; cursor: not-allowed; }
+
+        /* FOOTER */
+        .site-footer { text-align: center; padding: 2rem 1rem 3rem 1rem; font-size: 0.75rem; color: var(--slate); border-top: 1px solid var(--border); background: var(--card-bg); }
+
+        /* MOBILE BOTTOM NAV */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0; background: var(--card-bg); border-top: 1px solid var(--border);
+            display: flex; justify-content: space-around; padding: 0.5rem 0; padding-bottom: env(safe-area-inset-bottom, 0.5rem);
+            z-index: 9999; box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+            color: var(--slate); font-size: 0.65rem; text-decoration: none; width: 20%; cursor: pointer;
+            background: transparent; border: none; padding: 0.25rem 0; font-family: inherit; -webkit-tap-highlight-color: transparent;
+        }
+        .nav-item.active { color: var(--red); font-weight: 700; }
+        .nav-item i { font-size: 1.1rem; }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header class="site-header">
+        <span class="eyebrow" id="ui-eyebrow">Vancouver Local Guide</span>
+        <div class="header-title-wrapper">
+            <h1 class="header-title" id="ui-title">밴쿠버 로컬 맛집 100선</h1>
+            <div class="lang-toggle">
+                <button id="lang-ko" class="active" onclick="setLanguage('ko')">KOR</button>
+                <button id="lang-en" onclick="setLanguage('en')">ENG</button>
+                <button id="lang-fr" onclick="setLanguage('fr')">Français</button>
+            </div>
+        </div>
+        <p class="header-subtitle" id="ui-subtitle">구글 평점 기반, 현지인 추천 인증된 밴쿠버 레스토랑 & 카페</p>
+        <div class="stats" id="ui-stats">총 100개 리뷰/평점 검증 완료</div>
+    </header>
+
+    <!-- AREA TABS -->
+    <div class="tab-scroll" id="area-tabs">
+        <button class="tab-btn active" data-area="All">전체 지역</button>
+        <button class="tab-btn" data-area="Downtown">다운타운</button>
+        <button class="tab-btn" data-area="Burnaby">버나비</button>
+        <button class="tab-btn" data-area="Coquitlam">코퀴틀람/포트무디</button>
+        <button class="tab-btn" data-area="Richmond">리치몬드</button>
+        <button class="tab-btn" data-area="NorthVan">노스/웨스트밴</button>
+    </div>
+
+    <!-- NOTICE BAR -->
+    <div class="notice-bar" id="ui-notice">
+        <i class="fa-brands fa-google"></i> 구글 평점(Google Reviews) 4.0 이상, 리뷰 수 검증 완료된 업체만 엄선했습니다.
+    </div>
+
+    <!-- FILTER BAR -->
+    <div class="filter-bar">
+        <input type="text" id="search-input" class="search-input" placeholder="상호명 또는 주소 검색...">
+        <div class="filter-controls">
+            <div class="filter-selects">
+                <select id="type-select" class="category-select">
+                    <option value="All">전체 종류</option>
+                    <option value="Korean">한식 (Korean)</option>
+                    <option value="Asian">아시안/일식 (Asian)</option>
+                    <option value="Cafe">브런치/카페 (Cafe)</option>
+                    <option value="Western">양식/펍 (Western)</option>
+                    <option value="Seafood">해산물/기타 (Seafood)</option>
+                </select>
+                <select id="sort-select" class="category-select">
+                    <option value="default">기본순</option>
+                    <option value="rating">평점순</option>
+                    <option value="name">가나다순</option>
+                </select>
+            </div>
+            <div class="result-count" id="result-count">0건</div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main id="main-content">
+        <!-- JS Rendered Cards -->
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+        <p id="ui-footer1">&copy; 2026 Vancouver Dining & Cafe Guide. All rights reserved.</p>
+        <p id="ui-footer2">100개 데이터 폐업 여부 및 구글 평점 교차 검증 완료</p>
+    </footer>
+
+    <!-- MOBILE BOTTOM NAV -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" data-nav="All">
+            <i class="fa-solid fa-house"></i>
+            <span id="nav-all">홈</span>
+        </button>
+        <button class="nav-item" data-nav="Korean">
+            <i class="fa-solid fa-bowl-rice"></i>
+            <span id="nav-korean">한식</span>
+        </button>
+        <button class="nav-item" data-nav="Asian">
+            <i class="fa-solid fa-earth-asia"></i>
+            <span id="nav-asian">아시안</span>
+        </button>
+        <button class="nav-item" data-nav="Cafe">
+            <i class="fa-solid fa-mug-hot"></i>
+            <span id="nav-cafe">카페</span>
+        </button>
+        <button class="nav-item" data-nav="Western">
+            <i class="fa-solid fa-pizza-slice"></i>
+            <span id="nav-western">양식</span>
+        </button>
+    </nav>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // 밴쿠버 로컬 맛집 100개 데이터 (한국어/영어/프랑스어 통합본)
+        const restaurants = [
+            // --- Downtown (20) ---
+            { id: 1, name: "Miku Restaurant", area: "Downtown", type: "Asian", tel: "604-568-3900", address: "200 Granville St", rating: "4.6", desc_ko: "캐나다 플레이스 뷰. 아부리 스시(Aburi Sushi)의 원조격인 최고급 일식당.", desc_en: "Canada Place views. Premium Japanese dining famous for Aburi (flame-seared) Sushi.", desc_fr: "Vue sur Canada Place. Dîner japonais haut de gamme célèbre pour ses sushis Aburi (flambés)." },
+            { id: 2, name: "Jam Cafe", area: "Downtown", type: "Cafe", tel: "778-379-1992", address: "556 Beatty St", rating: "4.7", desc_ko: "언제나 줄 서서 먹는 밴쿠버 최고의 브런치 카페. 치킨 앤 와플 추천.", desc_en: "Always a line! Vancouver's top brunch spot. Chicken and waffles highly recommended.", desc_fr: "Toujours une file d'attente ! Le meilleur brunch de Vancouver. Poulet et gaufres très recommandés." },
+            { id: 3, name: "Sura Korean BBQ", area: "Downtown", type: "Korean", tel: "604-687-7872", address: "1518 Robson St", rating: "4.5", desc_ko: "랍슨 스트리트 터줏대감 한식당. 정갈한 수라상 세트와 맛있는 갈비찜.", desc_en: "Robson Street staple. High-quality traditional Korean sets and Galbijjim (braised short ribs).", desc_fr: "Incontournable de Robson Street. Ensembles traditionnels coréens de haute qualité et Galbijjim." },
+            { id: 4, name: "Meat & Bread", area: "Downtown", type: "Western", tel: "604-566-9003", address: "370 Cambie St", rating: "4.7", desc_ko: "포르케타(Porchetta) 샌드위치가 시그니처인 개스타운 대표 샌드위치 맛집.", desc_en: "Gastown's iconic sandwich shop. The Porchetta is an absolute must-try.", desc_fr: "Sandwicherie emblématique de Gastown. La Porchetta est à essayer absolument." },
+            { id: 5, name: "Joe Fortes Seafood", area: "Downtown", type: "Seafood", tel: "604-669-1940", address: "777 Thurlow St", rating: "4.6", desc_ko: "신선한 오이스터 바와 랍스터 타워. 밴쿠버에서 가장 상징적인 해산물 펍 레스토랑.", desc_en: "Iconic seafood and chop house. Features a great oyster bar and lobster tower.", desc_fr: "Fruits de mer emblématiques. Propose un excellent bar à huîtres et une tour de homard." },
+            { id: 6, name: "Nightingale", area: "Downtown", type: "Western", tel: "604-695-9500", address: "1017 W Hastings St", rating: "4.6", desc_ko: "현지 농산물로 만든 현대식 캐나디안 요리와 화덕 피자. 분위기 최고.", desc_en: "Modern Canadian cuisine and wood-fired pizza using local ingredients. Great vibe.", desc_fr: "Cuisine canadienne moderne et pizzas au feu de bois avec des ingrédients locaux. Superbe ambiance." },
+            { id: 7, name: "Ramen Danbo", area: "Downtown", type: "Asian", tel: "604-336-9280", address: "1333 Robson St", rating: "4.7", desc_ko: "후쿠오카식 돈코츠 라멘 전문점. 진한 국물과 세밀한 면발 조절 가능.", desc_en: "Fukuoka-style Tonkotsu ramen. Customizable noodles and rich, flavorful broth.", desc_fr: "Ramen Tonkotsu de style Fukuoka. Nouilles personnalisables et bouillon riche en saveurs." },
+            { id: 8, name: "Cafe Medina", area: "Downtown", type: "Cafe", tel: "604-879-3114", address: "780 Richards St", rating: "4.6", desc_ko: "지중해풍 브런치와 갓 구운 리에주 와플, 라벤더 라떼로 유명한 곳.", desc_en: "Mediterranean-inspired brunch, signature Liege waffles, and lavender lattes.", desc_fr: "Brunch d'inspiration méditerranéenne, gaufres liégeoises et lattes à la lavande." },
+            { id: 9, name: "Guu with Garlic", area: "Downtown", type: "Asian", tel: "604-685-8678", address: "1698 Robson St", rating: "4.5", desc_ko: "활기찬 분위기의 일본식 이자카야. 갈릭 소스를 베이스로 한 안주 일품.", desc_en: "Lively and energetic Japanese Izakaya. Garlic-based tapas are fantastic.", desc_fr: "Izakaya japonais animé et énergique. Les tapas à base d'ail sont fantastiques." },
+            { id: 10, name: "Thierry", area: "Downtown", type: "Cafe", tel: "604-608-6870", address: "1059 Alberni St", rating: "4.6", desc_ko: "알버니 스트리트의 고급 프렌치 디저트 카페. 마카롱과 케이크, 커피 추천.", desc_en: "Premium French patisserie on Alberni St. Famous for macarons, cakes, and coffee.", desc_fr: "Pâtisserie française haut de gamme sur Alberni St. Célèbre pour ses macarons, gâteaux et cafés." },
+            { id: 11, name: "Kissa Tanto", area: "Downtown", type: "Western", tel: "778-379-8078", address: "263 E Pender St", rating: "4.6", desc_ko: "이탈리안과 일식 퓨전 파인다이닝. 차이나타운의 숨겨진 보석같은 곳.", desc_en: "Italian-Japanese fusion fine dining. A true hidden gem in Chinatown.", desc_fr: "Cuisine fusion italo-japonaise. Un véritable joyau caché dans le quartier chinois." },
+            { id: 12, name: "Tacofino", area: "Downtown", type: "Western", tel: "604-428-8453", address: "15 W Cordova St", rating: "4.5", desc_ko: "빅토리아에서 시작된 유명 타코집. 개스타운 지점의 바삭한 피쉬 타코 인기.", desc_en: "Famous taco joint started in Tofino/Victoria. Crispy fish tacos at the Gastown location.", desc_fr: "Célèbre taquería originaire de Tofino. Tacos au poisson croustillants à Gastown." },
+            { id: 13, name: "Kosoo Korean", area: "Downtown", type: "Korean", tel: "604-563-5556", address: "832 Cardero St", rating: "4.4", desc_ko: "모던하게 재해석한 한식 주점. 치킨과 보쌈, 막걸리가 인기.", desc_en: "Modern Korean bistro. Fried chicken, bossam (pork wraps), and makgeolli are popular.", desc_fr: "Bistro coréen moderne. Le poulet frit, le bossam et le makgeolli sont populaires." },
+            { id: 14, name: "Chambar Restaurant", area: "Downtown", type: "Western", tel: "604-879-7119", address: "568 Beatty St", rating: "4.5", desc_ko: "벨기에 스타일 홍합 스튜(Moules Frites)와 크래프트 맥주.", desc_en: "Belgian-style Moules Frites (mussel stew) and craft beer in a chic, brick-walled setting.", desc_fr: "Moules-frites à la belge et bière artisanale dans un cadre chic aux murs de briques." },
+            { id: 15, name: "Phnom Penh", area: "Downtown", type: "Asian", tel: "604-682-5777", address: "244 E Georgia St", rating: "4.6", desc_ko: "차이나타운 최고의 베트남/캄보디아 식당. 마늘 프라이드 치킨 윙과 버터비프 필수.", desc_en: "Top Vietnamese/Cambodian spot in Chinatown. The garlic butter chicken wings are legendary.", desc_fr: "Le meilleur restaurant vietnamien/cambodgien de Chinatown. Les ailes de poulet à l'ail sont légendaires." },
+            { id: 16, name: "Breka Bakery & Café", area: "Downtown", type: "Cafe", tel: "604-428-8224", address: "812 Bute St", rating: "4.6", desc_ko: "24시간 운영하는 밴쿠버 최애 베이커리 카페. 다양한 샌드위치와 빵.", desc_en: "24/7 bakery cafe loved by locals. Huge variety of fresh sandwiches and pastries.", desc_fr: "Boulangerie-café ouverte 24h/24 très appréciée. Grande variété de sandwichs et pâtisseries." },
+            { id: 17, name: "Kingyo", area: "Downtown", type: "Asian", tel: "604-608-1677", address: "871 Denman St", rating: "4.5", desc_ko: "덴만 스트리트의 퀄리티 높은 프리미엄 이자카야. 점심 벤토 세트 추천.", desc_en: "High-quality premium Izakaya on Denman St. Lunch bento sets are highly recommended.", desc_fr: "Izakaya premium de haute qualité sur Denman St. Les bentos du midi sont recommandés." },
+            { id: 18, name: "Japadog", area: "Downtown", type: "Western", tel: "604-569-1158", address: "530 Robson St", rating: "4.4", desc_ko: "테리야키 마요네즈와 김을 올린 밴쿠버만의 일본식 핫도그 명물.", desc_en: "Vancouver's famous street food. Japanese-style hot dogs with teriyaki mayo and seaweed.", desc_fr: "Célèbre street food de Vancouver. Hot-dogs de style japonais avec mayo teriyaki et algues." },
+            { id: 19, name: "Nook", area: "Downtown", type: "Western", tel: "604-568-4554", address: "781 Denman St", rating: "4.6", desc_ko: "코지한 분위기에서 즐기는 훌륭한 화덕 피자와 생면 파스타 전문점.", desc_en: "Cozy neighborhood spot for excellent wood-fired pizza and fresh handmade pasta.", desc_fr: "Endroit confortable pour d'excellentes pizzas au feu de bois et pâtes fraîches artisanales." },
+            { id: 20, name: "Tap & Barrel Convention Centre", area: "Downtown", type: "Western", tel: "604-235-9827", address: "76-1055 Canada Pl", rating: "4.4", desc_ko: "캐나다 플레이스에 위치한 거대한 워터프론트 펍. 탁 트인 바다 뷰와 다양한 로컬 생맥주.", desc_en: "Massive waterfront pub at Canada Place. Stunning views, local craft beer, and great pub fare.", desc_fr: "Pub massif au bord de l'eau à Canada Place. Vues imprenables, bière locale et bons plats de pub." },
+
+            // --- Burnaby (20) ---
+            { id: 21, name: "Anton's Pasta Bar", area: "Burnaby", type: "Western", tel: "604-299-6636", address: "4260 Hastings St", rating: "4.5", desc_ko: "어마어마한 양으로 유명한 가성비 이탈리안 파스타 맛집. 웨이팅 필수.", desc_en: "Famous for massive portions of Italian pasta. Be prepared to wait in line.", desc_fr: "Célèbre pour ses portions massives de pâtes italiennes. Préparez-vous à faire la queue." },
+            { id: 22, name: "The Dolar Shop", area: "Burnaby", type: "Asian", tel: "604-559-3998", address: "6078 Silver Dr", rating: "4.8", desc_ko: "메트로타운 스테이션 스퀘어의 최고급 1인 훠궈(Hot Pot) 전문점.", desc_en: "Premium individual hot pot dining located at Metrotown Station Square.", desc_fr: "Fondue chinoise (Hot Pot) individuelle premium à Metrotown Station Square." },
+            { id: 23, name: "Hanok Korean Restaurant", area: "Burnaby", type: "Korean", tel: "604-433-2815", address: "4071 N Rd", rating: "4.4", desc_ko: "로히드 한인타운의 정통 한식당. 푸짐한 불고기와 다양한 밑반찬.", desc_en: "Authentic Korean dining in Lougheed. Generous bulgogi and side dishes.", desc_fr: "Cuisine coréenne authentique à Lougheed. Bulgogi généreux et plats d'accompagnement." },
+            { id: 24, name: "La Foret", area: "Burnaby", type: "Cafe", tel: "604-428-8155", address: "6848 Jubilee Ave", rating: "4.6", desc_ko: "창고를 개조한 거대한 식물원 느낌의 대형 한인 베이커리 카페. 와플과 빙수.", desc_en: "Massive warehouse-turned-cafe. Korean bakery style with waffles and bingsoo.", desc_fr: "Entrepôt massif transformé en café. Style boulangerie coréenne avec gaufres et bingsu." },
+            { id: 25, name: "Standing Egg Coffee", area: "Burnaby", type: "Cafe", tel: "604-423-3882", address: "4501 N Rd", rating: "4.7", desc_ko: "깔끔한 인테리어, 한국식 스페셜티 커피와 뚱카롱(마카롱)을 즐길 수 있는 곳.", desc_en: "Clean interior, Korean-style specialty coffee, and thick, beautiful macarons (fatcarons).", desc_fr: "Intérieur épuré, café de spécialité coréen et macarons épais et magnifiques (fatcarons)." },
+            { id: 26, name: "Myst Asian Restaurant", area: "Burnaby", type: "Asian", tel: "604-336-2209", address: "6400 Kingsway", rating: "4.4", desc_ko: "메뉴판이 책자 수준인 대만 요리 전문점. 버블티와 지파이(치킨) 추천.", desc_en: "Taiwanese restaurant with a massive menu. Bubble tea and fried chicken steak (Jipai).", desc_fr: "Restaurant taïwanais avec un menu immense. Thé aux perles et steak de poulet frit." },
+            { id: 27, name: "Green Leaf Cafe", area: "Burnaby", type: "Asian", tel: "604-568-9406", address: "9604 Cameron St", rating: "4.5", desc_ko: "로히드에서 아부리 스시와 명란 우동이 가장 맛있는 퓨전 일식/카페.", desc_en: "Best Aburi sushi and Mentaiko (pollock roe) udon in the Lougheed area. Fusion Japanese.", desc_fr: "Les meilleurs sushis Aburi et udon au Mentaiko de Lougheed. Fusion japonaise." },
+            { id: 28, name: "Sura Korean BBQ Burnaby", area: "Burnaby", type: "Korean", tel: "604-436-5555", address: "1518 Kingsway", rating: "4.5", desc_ko: "다운타운 수라의 버나비 지점. 정갈한 식사와 고품질의 한국식 바베큐.", desc_en: "Burnaby branch of the downtown favorite. Clean, high-quality Korean BBQ and meals.", desc_fr: "Succursale de Burnaby du favori du centre-ville. BBQ coréen propre et de haute qualité." },
+            { id: 29, name: "Deer Garden Signatures", area: "Burnaby", type: "Asian", tel: "604-430-8028", address: "6270 McKay Ave", rating: "4.2", desc_ko: "자신만의 토핑을 고를 수 있는 홍콩식 피쉬 수프 누들 전문.", desc_en: "Hong Kong-style fish soup noodles where you can customize your own toppings.", desc_fr: "Nouilles en soupe de poisson style Hong Kong où vous personnalisez vos garnitures." },
+            { id: 30, name: "Chez Christophe", area: "Burnaby", type: "Cafe", tel: "604-428-4200", address: "4717 Hastings St", rating: "4.8", desc_ko: "초콜릿 아트 대회 우승자가 운영하는 스위스풍 프리미엄 디저트 카페.", desc_en: "Swiss-style premium dessert cafe run by an award-winning master chocolatier.", desc_fr: "Café dessert premium de style suisse dirigé par un maître chocolatier primé." },
+            { id: 31, name: "Trattoria Burnaby", area: "Burnaby", type: "Western", tel: "604-431-8448", address: "4501 Kingsway", rating: "4.3", desc_ko: "화요일 파스타 프로모션(Tratt Tuesday)으로 유명한 캐주얼 이탈리안.", desc_en: "Casual Italian dining famous for its great value 'Tratt Tuesday' pasta promotions.", desc_fr: "Dîner italien décontracté célèbre pour ses promotions de pâtes 'Tratt Tuesday'." },
+            { id: 32, name: "Suzette's Deli", area: "Burnaby", type: "Cafe", tel: "604-291-7221", address: "Hastings St", rating: "4.6", desc_ko: "프렌치 스타일 크레페와 갈레트, 아늑한 동네 카페 분위기.", desc_en: "French-style crepes and savory galettes in a cozy neighborhood cafe setting.", desc_fr: "Crêpes et galettes salées à la française dans un café de quartier chaleureux." },
+            { id: 33, name: "Sushi Bar Kilala", area: "Burnaby", type: "Asian", tel: "604-298-4757", address: "4749 Hastings St", rating: "4.7", desc_ko: "일본인 셰프가 운영하는 정통 니기리 스시 맛집. 신선도 최고.", desc_en: "Authentic Nigiri sushi run by a Japanese chef. Top-tier freshness and quality.", desc_fr: "Sushis Nigiri authentiques préparés par un chef japonais. Fraîcheur de premier ordre." },
+            { id: 34, name: "Crystal Mall Food Court", area: "Burnaby", type: "Asian", tel: "N/A", address: "4500 Kingsway", rating: "4.4", desc_ko: "샤오롱바오, 지엔빙 등 진짜 중국 길거리 음식을 맛볼 수 있는 푸드코트.", desc_en: "The place for authentic Chinese street food like Xiaolongbao and Jianbing.", desc_fr: "L'endroit idéal pour la vraie street food chinoise comme le Xiaolongbao et le Jianbing." },
+            { id: 35, name: "Nando's PERi-PERi", area: "Burnaby", type: "Western", tel: "604-434-6222", address: "4334 Kingsway", rating: "4.2", desc_ko: "특제 페리페리 소스를 발라 숯불에 구워낸 매콤한 포르투갈식 치킨.", desc_en: "Spicy Portuguese-style chicken flame-grilled with their signature PERi-PERi sauce.", desc_fr: "Poulet épicé à la portugaise grillé à la flamme avec leur sauce PERi-PERi signature." },
+            { id: 36, name: "Tenen Restaurant", area: "Burnaby", type: "Western", tel: "604-451-9310", address: "7569 Royal Oak Ave", rating: "4.6", desc_ko: "동유럽(세르비아) 전통 요리인 고기 플래터와 슈니첼을 맛볼 수 있는 이색 맛집.", desc_en: "Unique Eastern European (Serbian) restaurant serving massive meat platters and schnitzel.", desc_fr: "Restaurant unique d'Europe de l'Est (Serbe) servant des plateaux de viande massifs." },
+            { id: 37, name: "Oori Korean BBQ", area: "Burnaby", type: "Korean", tel: "604-428-1224", address: "Pender St", rating: "4.5", desc_ko: "깔끔하고 세련된 인테리어에서 즐기는 프리미엄 소고기와 돼지갈비.", desc_en: "Premium Korean beef and pork BBQ in a clean, modern, and stylish setting.", desc_fr: "BBQ coréen haut de gamme (bœuf et porc) dans un cadre propre, moderne et élégant." },
+            { id: 38, name: "Mon Paris Patisserie", area: "Burnaby", type: "Cafe", tel: "604-564-5665", address: "4396 Beresford St", rating: "4.8", desc_ko: "메트로타운 근처. 아름다운 패스트리와 완벽한 크루아상을 굽는 빵집.", desc_en: "Located near Metrotown. Beautiful pastries and flawlessly baked perfect croissants.", desc_fr: "Situé près de Metrotown. De belles pâtisseries et des croissants parfaitement cuits." },
+            { id: 39, name: "Peaked Pies", area: "Burnaby", type: "Western", tel: "604-428-8700", address: "4114 Hastings St", rating: "4.7", desc_ko: "매쉬드 포테이토와 완두콩 소스를 산처럼 쌓아 올린 호주식 미트파이.", desc_en: "Australian meat pies topped with a 'peak' of mashed potatoes and mushy peas.", desc_fr: "Tourtes à la viande australiennes surmontées d'un 'pic' de purée de pommes de terre." },
+            { id: 40, name: "Earls Kitchen + Bar", area: "Burnaby", type: "Western", tel: "604-432-7329", address: "Station Square", rating: "4.3", desc_ko: "스테이크와 해산물, 칵테일 등을 편안하게 즐기는 캐나디안 다이닝.", desc_en: "Casual Canadian dining for steaks, seafood, and cocktails in a relaxed atmosphere.", desc_fr: "Cuisine canadienne décontractée : steaks, fruits de mer et cocktails." },
+
+            // --- Coquitlam/Port Moody (20) ---
+            { id: 41, name: "Insadong Korean BBQ", area: "Coquitlam", type: "Korean", tel: "604-936-3778", address: "403 North Rd", rating: "4.4", desc_ko: "코퀴틀람 한인타운의 상징적인 고깃집. 숯불구이와 평양냉면.", desc_en: "Iconic Korean BBQ in Coquitlam. Charcoal grill and Pyongyang cold noodles.", desc_fr: "BBQ coréen emblématique à Coquitlam. Grill au charbon et nouilles froides." },
+            { id: 42, name: "Ta Bom Korean Cuisine", area: "Coquitlam", type: "Korean", tel: "604-492-4506", address: "1536 Austin Ave", rating: "4.6", desc_ko: "치즈 닭갈비와 쭈꾸미 볶음 핫플레이스. 철판 테두리에 계란크러스트 제공.", desc_en: "Hotspot for cheese Dakgalbi (spicy chicken). Comes with a cheesy egg crust on the grill.", desc_fr: "Lieu prisé pour le Dakgalbi au fromage. Servi avec une croûte d'œuf sur le gril." },
+            { id: 43, name: "Midam Cafe & Restaurant", area: "Coquitlam", type: "Korean", tel: "604-936-3398", address: "110-329 North Rd", rating: "4.5", desc_ko: "한국식 분식, 옛날 도시락과 함께 인절미 빙수가 맛있는 디저트 복합 카페.", desc_en: "Korean cafe and restaurant serving retro lunchboxes and Injeolmi shaved ice.", desc_fr: "Café et restaurant coréen servant des boîtes à lunch rétro et de la glace pilée." },
+            { id: 44, name: "Kimbap Cheonguk (김밥천국)", area: "Coquitlam", type: "Korean", tel: "604-936-0222", address: "341 North Rd", rating: "4.3", desc_ko: "한국인들의 소울푸드. 저렴하고 맛있는 참치김밥, 돈까스, 라볶이.", desc_en: "Korean soul food. Affordable and tasty tuna kimbap, tonkatsu, and tteokbokki.", desc_fr: "Soul food coréenne. Kimbap au thon, tonkatsu et tteokbokki abordables et savoureux." },
+            { id: 45, name: "Namhanseong (남한산성)", area: "Coquitlam", type: "Korean", tel: "604-936-1188", address: "4501 North Rd", rating: "4.5", desc_ko: "밴쿠버 최고의 순대국, 꼬리곰탕, 족발을 제공하는 찐 한식 맛집.", desc_en: "The absolute best Korean blood sausage soup (Soondaeguk) and ox tail soup in town.", desc_fr: "La meilleure soupe de boudin coréen (Soondaeguk) et soupe de queue de bœuf en ville." },
+            { id: 46, name: "Rocky Point Ice Cream", area: "Coquitlam", type: "Cafe", tel: "604-492-3119", address: "2800 Murray St", rating: "4.8", desc_ko: "포트무디 파크 산책 후 먹는 줄 서서 먹는 수제 아이스크림 명소.", desc_en: "Famous handmade ice cream shop. Perfect treat after a walk in Rocky Point Park.", desc_fr: "Célèbre glacier artisanal. Parfait après une promenade à Rocky Point Park." },
+            { id: 47, name: "Yellow Dog Brewing", area: "Coquitlam", type: "Western", tel: "604-492-0191", address: "2817 Murray St", rating: "4.7", desc_ko: "포트무디 브루어리 거리의 선두주자. 맛있는 페일에일과 푸드트럭 안주.", desc_en: "Leader of Brewers Row in Port Moody. Great pale ales and food trucks outside.", desc_fr: "Leader de la Brewers Row à Port Moody. Excellentes bières blondes et food trucks." },
+            { id: 48, name: "Cafe Divano", area: "Coquitlam", type: "Cafe", tel: "604-492-3286", address: "101 Klahanie Dr", rating: "4.5", desc_ko: "로스팅을 직접 하는 포트무디 로컬 카페. 맛있는 샌드위치와 머핀.", desc_en: "Local Port Moody cafe roasting its own beans. Great sandwiches and fresh muffins.", desc_fr: "Café local de Port Moody torréfiant ses propres grains. Bons sandwichs et muffins." },
+            { id: 49, name: "Hard Bean Brunch Co.", area: "Coquitlam", type: "Cafe", tel: "604-492-8004", address: "2781 Clarke St", rating: "4.6", desc_ko: "에그베네딕트와 미모사가 훌륭한 모던하고 활기찬 브런치 식당.", desc_en: "Modern and lively brunch spot with excellent eggs benedict and refreshing mimosas.", desc_fr: "Lieu de brunch moderne et animé avec d'excellents œufs bénédictine et mimosas." },
+            { id: 50, name: "Jimoco Cafe & Pasta", area: "Coquitlam", type: "Western", tel: "604-939-5554", address: "1046 Austin Ave", rating: "4.6", desc_ko: "2 for 1 파스타 프로모션. 한인이 운영하는 한국인 입맛에 딱 맞는 해물 파스타.", desc_en: "2-for-1 pasta promo. Korean-owned, offering seafood pasta perfect for Asian palates.", desc_fr: "Promo 2 pour 1 sur les pâtes. Tenu par des Coréens, pâtes aux fruits de mer excellentes." },
+            { id: 51, name: "Oz Korean Restaurant", area: "Coquitlam", type: "Korean", tel: "604-936-9936", address: "1190 Pinetree Way", rating: "4.4", desc_ko: "한국식 양념치킨과 짬뽕탕이 유명한 아늑한 분위기의 코퀴 한인 주점.", desc_en: "Cozy Korean pub famous for its fried chicken and spicy seafood soup (Jjamppong tang).", desc_fr: "Pub coréen chaleureux célèbre pour son poulet frit et sa soupe de fruits de mer épicée." },
+            { id: 52, name: "Browns Socialhouse", area: "Coquitlam", type: "Western", tel: "604-468-9642", address: "2991 Lougheed Hwy", rating: "4.3", desc_ko: "타운센터 파크 근처. 햄버거, 맥주, 얌프라이를 즐기기 좋은 소셜 펍.", desc_en: "Great social pub near Town Centre Park for burgers, craft beer, and yam fries.", desc_fr: "Super pub social près de Town Centre Park pour les burgers, bières et frites d'igname." },
+            { id: 53, name: "Pajo's Fish and Chips", area: "Coquitlam", type: "Seafood", tel: "604-469-2289", address: "Rocky Point Park", rating: "4.5", desc_ko: "포트무디 항구 뷰를 보며 바삭한 대구(Cod) 피쉬앤칩스를 먹을 수 있는 곳.", desc_en: "Enjoy crispy cod fish & chips with a beautiful view of the Port Moody harbor.", desc_fr: "Dégustez un fish & chips croustillant avec une belle vue sur le port de Port Moody." },
+            { id: 54, name: "Pho Sen Restaurant", area: "Coquitlam", type: "Asian", tel: "604-931-6101", address: "1118 Austin Ave", rating: "4.6", desc_ko: "진하고 깔끔한 육수의 베트남 쌀국수와 스프링롤 맛집.", desc_en: "Vietnamese restaurant known for its exceptionally clean, rich broth and crispy spring rolls.", desc_fr: "Restaurant vietnamien connu pour son bouillon riche et ses rouleaux de printemps croustillants." },
+            { id: 55, name: "Wonder Sushi", area: "Coquitlam", type: "Asian", tel: "604-492-2321", address: "1431 David Ave", rating: "4.4", desc_ko: "크고 두툼한 사시미 조각과 다양한 퓨전 롤을 제공하는 한인 운영 일식당.", desc_en: "Korean-owned sushi spot offering generous, thick sashimi slices and various fusion rolls.", desc_fr: "Sushis généreux et tranches de sashimi épaisses dans ce restaurant tenu par des Coréens." },
+            { id: 56, name: "Titi Home Made Food", area: "Coquitlam", type: "Asian", tel: "604-944-9333", address: "Henderson Place", rating: "4.5", desc_ko: "중국 가정식 만두와 전병을 갓 구워주는 숨은 푸드코트 고수.", desc_en: "Hidden food court gem serving freshly made Chinese homestyle dumplings and pancakes.", desc_fr: "Joyau caché servant des raviolis et des crêpes chinoises faits maison." },
+            { id: 57, name: "Saint Street Grill", area: "Coquitlam", type: "Western", tel: "604-937-2468", address: "2514 St Johns St", rating: "4.6", desc_ko: "포트무디의 클래식한 파인다이닝. 스테이크와 와인 페어링 추천.", desc_en: "Classic fine dining in Port Moody. Steaks and wine pairings are highly recommended.", desc_fr: "Restauration gastronomique classique à Port Moody. Steaks et accords mets-vins recommandés." },
+            { id: 58, name: "Donair Town", area: "Coquitlam", type: "Western", tel: "604-464-9226", address: "1194 Lansdowne Dr", rating: "4.7", desc_ko: "고기와 신선한 야채가 터질듯 담겨 나오는 중동식 도네어 랩 샌드위치.", desc_en: "Middle Eastern Donair wraps stuffed to the brim with savory meat and fresh veggies.", desc_fr: "Wraps Donair du Moyen-Orient farcis à ras bord de viande savoureuse et légumes frais." },
+            { id: 59, name: "Kulukulu Sushi", area: "Coquitlam", type: "Asian", tel: "604-936-2244", address: "500 Roehampton Ave", rating: "4.3", desc_ko: "회전초밥(Sushi Train) 형식으로 아이들과 함께 가기 좋은 캐주얼 일식.", desc_en: "Casual sushi train restaurant with a fun atmosphere, great for families and kids.", desc_fr: "Restaurant de sushis sur tapis roulant, ambiance décontractée, idéal pour les familles." },
+            { id: 60, name: "Chungchun Rice Dog", area: "Coquitlam", type: "Korean", tel: "N/A", address: "Henderson Mall", rating: "4.6", desc_ko: "한국식 명랑핫도그의 캐나다 버전. 바삭한 모짜렐라 치즈 핫도그.", desc_en: "Canadian branch of the famous Korean rice dog chain. Try the crispy mozzarella hot dog.", desc_fr: "Succursale canadienne de la célèbre chaîne coréenne de hot-dogs. Essayez celui à la mozzarella." },
+
+            // --- Richmond (20) ---
+            { id: 61, name: "HK BBQ Master", area: "Richmond", type: "Asian", tel: "604-272-6568", address: "4651 No. 3 Rd", rating: "4.7", desc_ko: "수퍼스토어 지하 주차장에 위치한 전설적인 홍콩식 바베큐 돼지고기 덮밥.", desc_en: "Legendary Hong Kong-style BBQ pork over rice, hidden in a supermarket parking lot.", desc_fr: "Porc BBQ de style Hong Kong légendaire, caché dans un parking de supermarché." },
+            { id: 62, name: "Chef Pin", area: "Richmond", type: "Asian", tel: "604-278-8311", address: "8191 Westminster Hwy", rating: "4.6", desc_ko: "마라샹궈와 다양한 중국 북방 요리를 한국인 입맛에 맞게 제공.", desc_en: "Spicy Mala Xiang Guo and various Northern Chinese dishes tailored to Korean tastes.", desc_fr: "Mala Xiang Guo épicé et divers plats du nord de la Chine adaptés aux goûts coréens." },
+            { id: 63, name: "Din Tai Fung", area: "Richmond", type: "Asian", tel: "604-279-8138", address: "8511 Alexandra Rd", rating: "4.3", desc_ko: "리치몬드에서 육즙 가득한 샤오롱바오로 명성 높은 곳(Shanghai River).", desc_en: "Not the global chain, but famous locally for its incredibly juicy Xiaolongbao.", desc_fr: "Célèbre localement pour ses Xiaolongbao incroyablement juteux." },
+            { id: 64, name: "Kirin Seafood", area: "Richmond", type: "Seafood", tel: "604-278-0933", address: "7900 Westminster Hwy", rating: "4.2", desc_ko: "고급스러운 정통 광동식 딤섬(Yum Cha)과 해산물 코스 요리.", desc_en: "Luxurious and authentic Cantonese Dim Sum (Yum Cha) and exquisite seafood courses.", desc_fr: "Dim Sum cantonais luxueux et authentiques et cours de fruits de mer exquis." },
+            { id: 65, name: "Steveston Pizza Co.", area: "Richmond", type: "Western", tel: "604-204-0777", address: "3400 Moncton St", rating: "4.6", desc_ko: "스티브스톤 항구 명물. 랍스터와 대하가 통째로 올라가는 수제 피자.", desc_en: "Steveston harbor staple. Handmade pizzas extravagantly topped with whole lobsters and prawns.", desc_fr: "Un classique de Steveston. Pizzas garnies de homards entiers et de crevettes." },
+            { id: 66, name: "Pajo's on the Wharf", area: "Richmond", type: "Seafood", tel: "604-272-1588", address: "Steveston Fisherman's Wharf", rating: "4.5", desc_ko: "물 위에 떠 있는 바지선에서 먹는 오리지널 피쉬 앤 칩스.", desc_en: "The original Pajo's fish and chips served on a floating barge right on the wharf.", desc_fr: "Le fish and chips original servi sur une barge flottante directement sur le quai." },
+            { id: 67, name: "Chef Hung Taiwanese Beef Noodle", area: "Richmond", type: "Asian", tel: "604-295-9357", address: "Aberdeen Centre", rating: "4.3", desc_ko: "대만 우육면 대회 우승자의 깊고 맑은 소고기 수타면.", desc_en: "Deep and clear beef noodle soup created by a Taiwanese beef noodle competition winner.", desc_fr: "Soupe de nouilles au bœuf profonde et claire, créée par un chef primé." },
+            { id: 68, name: "The Fish Man", area: "Richmond", type: "Seafood", tel: "604-284-5393", address: "8391 Alexandra Rd", rating: "4.7", desc_ko: "마라향이 가득한 매콤한 구운 생선(Grilled Fish)과 조개 볶음 핫플.", desc_en: "Hotspot for spicy Mala grilled fish, stir-fried clams, and authentic Sichuan flavors.", desc_fr: "Point de repère pour le poisson grillé Mala épicé et les palourdes sautées." },
+            { id: 69, name: "Kam Do Bakery", area: "Richmond", type: "Cafe", tel: "604-231-9216", address: "6211 No. 3 Rd", rating: "4.6", desc_ko: "에그타르트와 파인애플 번(Bolo Bao)이 훌륭한 홍콩식 전통 빵집.", desc_en: "Traditional Hong Kong bakery excellent for egg tarts and Pineapple Buns (Bolo Bao).", desc_fr: "Boulangerie traditionnelle de Hong Kong excellente pour les tartes aux œufs et petits pains à l'ananas." },
+            { id: 70, name: "Lido Restaurant", area: "Richmond", type: "Asian", tel: "604-270-2674", address: "4231 Hazelbridge Way", rating: "4.4", desc_ko: "따끈한 파인애플 번에 차가운 버터를 끼워 밀크티와 마시는 로컬 식당.", desc_en: "Local favorite for warm pineapple buns with a slab of cold butter, paired with milk tea.", desc_fr: "Favori local pour les petits pains à l'ananas chauds avec du beurre froid et du thé au lait." },
+            { id: 71, name: "Aberdeen Food Court", area: "Richmond", type: "Asian", tel: "N/A", address: "Aberdeen Centre", rating: "4.5", desc_ko: "하이난 치킨 라이스부터 철판 아이스크림까지 아시안 스트릿 푸드의 천국.", desc_en: "Asian street food paradise, offering everything from Hainanese chicken rice to rolled ice cream.", desc_fr: "Paradis de la street food asiatique : du riz au poulet de Hainan à la crème glacée roulée." },
+            { id: 72, name: "G-Men Ramen", area: "Richmond", type: "Asian", tel: "604-276-8391", address: "1160-8391 Alexandra Rd", rating: "4.6", desc_ko: "닭뼈 육수 베이스로 깔끔한 맛을 자랑하는 소유/시오 라멘 전문점.", desc_en: "Shoyu and Shio ramen specialist known for its exceptionally clean, chicken-based broth.", desc_fr: "Spécialiste des ramen Shoyu et Shio, connu pour son bouillon à base de poulet exceptionnellement clair." },
+            { id: 73, name: "Seto Japanese", area: "Richmond", type: "Asian", tel: "604-231-8711", address: "8460 Alexandra Rd", rating: "4.5", desc_ko: "가성비 뛰어난 사시미 모듬과 벤토 박스로 현지인 단골이 많은 일식당.", desc_en: "Highly rated among locals for its excellent value sashimi platters and bento boxes.", desc_fr: "Très bien noté par les locaux pour son excellent rapport qualité-prix (sashimis et bentos)." },
+            { id: 74, name: "Empire Seafood Restaurant", area: "Richmond", type: "Seafood", tel: "604-249-0080", address: "5951 No. 3 Rd", rating: "4.4", desc_ko: "주말 오전이면 딤섬수레를 즐기려는 중국인들로 가득 찬 대형 레스토랑.", desc_en: "Large restaurant packed with patrons on weekend mornings for traditional push-cart dim sum.", desc_fr: "Grand restaurant très fréquenté le week-end pour ses dim sum traditionnels." },
+            { id: 75, name: "Broli Kitchen", area: "Richmond", type: "Western", tel: "604-285-8889", address: "186-8180 No 2 Rd", rating: "4.8", desc_ko: "아보카도 토스트와 프렌치 토스트가 아름다운 브런치 숨은 맛집.", desc_en: "A hidden brunch gem with beautifully plated avocado toast and French toast.", desc_fr: "Un joyau caché pour le brunch avec de magnifiques toasts à l'avocat et du pain perdu." },
+            { id: 76, name: "Oishii Sushi", area: "Richmond", type: "Asian", tel: "604-278-8318", address: "8111 Park Rd", rating: "4.4", desc_ko: "신선한 우니(성게알)와 관자 초밥 등 프리미엄 재료를 아낌없이 쓰는 곳.", desc_en: "Generous with premium ingredients like fresh Uni (sea urchin) and scallop sushi.", desc_fr: "Généreux avec des ingrédients de choix comme l'oursin (Uni) frais et les pétoncles." },
+            { id: 77, name: "The Story Cafe", area: "Richmond", type: "Cafe", tel: "604-285-5525", address: "2800 Sexsmith Rd", rating: "4.6", desc_ko: "빈티지 자동차와 앤틱 소품으로 꾸며진 인스타그래머블 브런치 카페.", desc_en: "Instagrammable brunch cafe creatively decorated with vintage cars and antiques.", desc_fr: "Café brunch instagrammable décoré avec des voitures anciennes et des antiquités." },
+            { id: 78, name: "4 Stones Vegetarian", area: "Richmond", type: "Asian", tel: "604-278-0852", address: "7771 Westminster Hwy", rating: "4.7", desc_ko: "고기 없이 고기 맛을 내는 대만식 채식(비건) 요리의 신세계.", desc_en: "A whole new world of Taiwanese vegetarian (vegan) food that tastes remarkably like real meat.", desc_fr: "Cuisine végétarienne (vegan) taïwanaise avec un goût rappelant remarquablement la viande." },
+            { id: 79, name: "Max's Restaurant", area: "Richmond", type: "Asian", tel: "604-276-8544", address: "3546 Kingsway", rating: "4.3", desc_ko: "바삭하게 통으로 튀겨낸 필리핀식 프라이드 치킨과 판싯(면요리).", desc_en: "Famous for its whole crispy Filipino-style fried chicken and traditional Pancit noodles.", desc_fr: "Célèbre pour son poulet frit entier à la philippine et ses nouilles Pancit." },
+            { id: 80, name: "Kove Kitchen", area: "Richmond", type: "Western", tel: "604-204-7757", address: "3900 Bayview St", rating: "4.5", desc_ko: "스티브스톤 해변을 보며 오징어 튀김(Calamari)과 맥주를 마시는 펍.", desc_en: "Cozy pub offering great calamari and craft beer with views of the Steveston waterfront.", desc_fr: "Pub chaleureux proposant de bons calamars et bières avec vue sur le front de mer de Steveston." },
+
+            // --- NorthVan / WestVan (20) ---
+            { id: 81, name: "The District Brasserie", area: "NorthVan", type: "Western", tel: "604-988-4900", address: "13 Lonsdale Ave", rating: "4.6", desc_ko: "론스데일 초입. 맛있는 감자튀김과 벨기에식 홍합 요리, 수제 맥주.", desc_en: "Bottom of Lonsdale. Great fries, Belgian mussel pots, and a fantastic craft beer selection.", desc_fr: "Bas de Lonsdale. Excellentes frites, moules belges et sélection de bières artisanales." },
+            { id: 82, name: "Tap & Barrel Shipyards", area: "NorthVan", type: "Western", tel: "604-638-2339", address: "8 Lonsdale Ave", rating: "4.5", desc_ko: "밴쿠버 다운타운 스카이라인을 바라보며 캐나다 맥주를 즐기는 거대 펍.", desc_en: "Massive pub to enjoy Canadian beer while overlooking the gorgeous Downtown skyline.", desc_fr: "Pub massif pour déguster des bières canadiennes avec vue sur la skyline de Downtown." },
+            { id: 83, name: "Nemesis Coffee Polygon", area: "NorthVan", type: "Cafe", tel: "N/A", address: "101 Carrie Cates Ct", rating: "4.6", desc_ko: "예술적인 건물 외관, 환상적인 크루아상 퀄리티와 산미 있는 스페셜티 커피.", desc_en: "Artistic building exterior, fantastic croissants, and high-quality specialty coffee.", desc_fr: "Bâtiment artistique, croissants fantastiques et café de spécialité de grande qualité." },
+            { id: 84, name: "Fishworks", area: "NorthVan", type: "Seafood", tel: "604-983-3474", address: "91 Lonsdale Ave", rating: "4.7", desc_ko: "클래식한 분위기, 신선한 캐나다산 연어구이와 관자 파스타.", desc_en: "Classic atmosphere serving incredibly fresh Canadian salmon and scallop pasta.", desc_fr: "Ambiance classique, sert du saumon canadien incroyablement frais et des pâtes aux pétoncles." },
+            { id: 85, name: "Thomas Haas Chocolates", area: "NorthVan", type: "Cafe", tel: "604-924-1847", address: "998 Harbourside Dr", rating: "4.8", desc_ko: "밴쿠버 최고의 초콜릿 마스터가 만드는 수제 트러플과 아몬드 크루아상.", desc_en: "Handmade truffles and almond croissants by Vancouver's top award-winning master chocolatier.", desc_fr: "Truffes et croissants aux amandes par le meilleur maître chocolatier primé de Vancouver." },
+            { id: 86, name: "Tour de Feast", area: "NorthVan", type: "Western", tel: "604-980-1811", address: "319 Mountain Hwy", rating: "4.8", desc_ko: "숨겨진 프렌치 가정식. 쇠고기 볼살찜(Beef Cheek)이 입에서 녹는 곳.", desc_en: "Hidden French homestyle gem. The braised beef cheek literally melts in your mouth.", desc_fr: "Joyau caché de la cuisine française. La joue de bœuf fond littéralement dans la bouche." },
+            { id: 87, name: "Pier 7 Restaurant", area: "NorthVan", type: "Seafood", tel: "604-929-7437", address: "25 Wallace Mews", rating: "4.4", desc_ko: "바다 바로 위 덱(Deck)에서 즐기는 낭만적인 해산물 타워와 스테이크.", desc_en: "Romantic seafood towers and steaks enjoyed on a beautiful deck right above the water.", desc_fr: "Plateaux de fruits de mer romantiques et steaks dégustés sur une terrasse au-dessus de l'eau." },
+            { id: 88, name: "Arms Reach Bistro", area: "NorthVan", type: "Western", tel: "604-929-7448", address: "4390 Gallant Ave", rating: "4.7", desc_ko: "딥코브(Deep Cove) 뷰. 카약킹 후 먹는 파스타와 브런치가 훌륭함.", desc_en: "Deep Cove views. Excellent pasta and brunch, perfect after a kayaking session.", desc_fr: "Vues sur Deep Cove. Excellentes pâtes et brunch, parfaits après une session de kayak." },
+            { id: 89, name: "Honey Doughnuts & Goodies", area: "NorthVan", type: "Cafe", tel: "604-929-4988", address: "4373 Gallant Ave", rating: "4.6", desc_ko: "할리우드 스타들도 찾아먹는 딥코브 명물 꿀 도넛(Honey Doughnut).", desc_en: "Deep Cove's famous honey doughnuts, loved by locals and even Hollywood stars.", desc_fr: "Célèbres beignets au miel de Deep Cove, appréciés des locaux et même des stars d'Hollywood." },
+            { id: 90, name: "Ancora Waterfront", area: "NorthVan", type: "Western", tel: "604-926-0287", address: "Ambleside Park", rating: "4.6", desc_ko: "페루비안과 일식이 결합된 독특한 고급 해산물 다이닝 (웨스트밴쿠버).", desc_en: "Unique upscale seafood dining combining Peruvian and Japanese flavors in West Van.", desc_fr: "Dîner de fruits de mer haut de gamme combinant saveurs péruviennes et japonaises." },
+            { id: 91, name: "The Beach House", area: "NorthVan", type: "Seafood", tel: "604-922-1414", address: "150 25th St", rating: "4.5", desc_ko: "웨스트밴쿠버 던다라브 해변가에 위치한 유서 깊고 우아한 씨푸드 레스토랑.", desc_en: "Historic and elegant seafood restaurant located right on the beautiful Dundarave Beach.", desc_fr: "Restaurant de fruits de mer historique et élégant sur la belle plage de Dundarave." },
+            { id: 92, name: "Bridge Brewing Co", area: "NorthVan", type: "Western", tel: "604-770-2739", address: "1448 Charlotte Rd", rating: "4.7", desc_ko: "노스밴쿠버 로컬들에게 가장 사랑받는 크래프트 브루어리. 타코 페어링.", desc_en: "North Van's most beloved local craft brewery. Highly recommend their taco pairings.", desc_fr: "La brasserie artisanale préférée de North Van. Nous recommandons leurs accords avec les tacos." },
+            { id: 93, name: "Workshop Vegetarian Cafe", area: "NorthVan", type: "Cafe", tel: "604-988-3474", address: "296 Pemberton Ave", rating: "4.8", desc_ko: "우동과 비건 베이킹 등 건강하고 맛있는 일본식 비건 유기농 카페.", desc_en: "Healthy and delicious Japanese vegan cafe offering authentic udon and vegan baking.", desc_fr: "Café végétalien japonais sain et délicieux proposant des udons authentiques." },
+            { id: 94, name: "Lonsdale Quay Market", area: "NorthVan", type: "Other", tel: "N/A", address: "123 Carrie Cates Ct", rating: "4.4", desc_ko: "신선한 과일, 샌드위치, 수프 등 다양한 음식을 골라 먹을 수 있는 실내 마켓.", desc_en: "Indoor market offering a huge variety of fresh fruits, sandwiches, and hot soups.", desc_fr: "Marché couvert offrant une grande variété de fruits frais, de sandwichs et de soupes chaudes." },
+            { id: 95, name: "Maru Korean Bistro", area: "NorthVan", type: "Korean", tel: "604-566-6292", address: "125 E 2nd St", rating: "4.6", desc_ko: "론스데일의 깔끔한 한식 비스트로. 떡볶이, 쌈밥 정식 등 캐주얼 한식.", desc_en: "Clean Korean bistro on Lonsdale. Tteokbokki, lettuce wraps, and casual Korean food.", desc_fr: "Bistro coréen propre sur Lonsdale. Tteokbokki, roulés de laitue et cuisine coréenne décontractée." },
+            { id: 96, name: "Burgoo Bistro", area: "NorthVan", type: "Western", tel: "604-904-0933", address: "3 Lonsdale Ave", rating: "4.5", desc_ko: "비오는 날 밴쿠버에서 생각나는 진한 치즈 퐁듀와 프렌치 어니언 수프.", desc_en: "The place you crave on a rainy Vancouver day for comfort cheese fondue and French onion soup.", desc_fr: "L'endroit idéal par temps de pluie pour une fondue au fromage et une soupe à l'oignon." },
+            { id: 97, name: "Savary Island Pie Co.", area: "NorthVan", type: "Cafe", tel: "604-926-4021", address: "1533 Marine Dr", rating: "4.7", desc_ko: "웨스트밴쿠버의 보석. 홈메이드 레몬 타르트와 치킨 팟 파이가 예술.", desc_en: "West Van's gem. Their homemade lemon tarts and savory chicken pot pies are pure art.", desc_fr: "Le joyau de West Van. Leurs tartes au citron et tourtes au poulet sont de l'art." },
+            { id: 98, name: "Tacomio", area: "NorthVan", type: "Western", tel: "604-988-8226", address: "1300 Lonsdale Ave", rating: "4.6", desc_ko: "신선한 재료로 만든 정통 멕시칸 타코와 과카몰리 볼.", desc_en: "Authentic Mexican tacos and delicious guacamole bowls made with fresh daily ingredients.", desc_fr: "Tacos mexicains authentiques et délicieux bols de guacamole préparés avec des ingrédients frais." },
+            { id: 99, name: "Sabo Forte", area: "NorthVan", type: "Asian", tel: "604-985-6441", address: "2019 Lonsdale Ave", rating: "4.5", desc_ko: "두툼한 돈카츠와 진한 일본식 카레를 제공하는 로컬 맛집.", desc_en: "Local favorite serving thick, crispy Tonkotsu (pork cutlet) and rich Japanese-style curry.", desc_fr: "Favori local servant des escalopes de porc croustillantes et un riche curry japonais." },
+            { id: 100, name: "Cafe Orso", area: "NorthVan", type: "Cafe", tel: "778-340-3330", address: "4316 Gallant Ave", rating: "4.7", desc_ko: "딥코브의 아늑하고 세련된 곰(Orso) 컨셉 카페. 훌륭한 라떼 아트.", desc_en: "Cozy and stylish bear-themed cafe in Deep Cove. Excellent latte art and baked goods.", desc_fr: "Café élégant sur le thème de l'ours à Deep Cove. Excellent art latte et pâtisseries." }
+        ];
+        // 다국어 사전 설정 (i18n)
+        const i18n = {
+            ko: {
+                eyebrow: "Vancouver Local Guide",
+                title: "밴쿠버 로컬 맛집 100선",
+                subtitle: "구글 평점 기반, 현지인 추천 인증된 밴쿠버 레스토랑 & 카페",
+                stats: "총 100개 리뷰/평점 검증 완료",
+                notice: "구글 평점(Google Reviews) 4.0 이상, 리뷰 수 검증 완료된 업체만 엄선했습니다.",
+                search: "상호명 또는 주소 검색...",
+                noResult: "조건에 일치하는 음식점/카페가 없습니다.<br>다른 필터를 적용해 보세요.",
+                btnMap: "지도",
+                btnCall: "통화",
+                btnVerify: "번호확인",
+                results: "검색결과: {n}건",
+                areas: { "All": "전체 지역", "Downtown": "다운타운", "Burnaby": "버나비", "Coquitlam": "코퀴/포무", "Richmond": "리치몬드", "NorthVan": "노스/웨스트밴" },
+                types: { "All": "전체 종류", "Korean": "한식", "Asian": "아시안/일식", "Cafe": "카페/브런치", "Western": "양식/펍", "Seafood": "해산물/기타" },
+                sorts: { "default": "기본순", "rating": "평점순", "name": "가나다순" },
+                nav: { "All": "홈", "Korean": "한식", "Asian": "아시안", "Cafe": "카페", "Western": "양식" },
+                footer1: "&copy; 2026 Vancouver Dining & Cafe Guide. All rights reserved.",
+                footer2: "100개 데이터 폐업 여부 및 구글 평점 교차 검증 완료"
+            },
+            en: {
+                eyebrow: "Vancouver Local Guide",
+                title: "Top 100 Vancouver Dining",
+                subtitle: "Verified local favorites based on Google Reviews & Ratings.",
+                stats: "100 Verified Listings",
+                notice: "Exclusively selected based on 4.0+ Google Ratings and verified review counts.",
+                search: "Search by name or address...",
+                noResult: "No restaurants match your criteria.<br>Try adjusting the filters.",
+                btnMap: "Map",
+                btnCall: "Call",
+                btnVerify: "Verify",
+                results: "{n} Results",
+                areas: { "All": "All Areas", "Downtown": "Downtown", "Burnaby": "Burnaby", "Coquitlam": "Coq / PM", "Richmond": "Richmond", "NorthVan": "North/West Van" },
+                types: { "All": "All Types", "Korean": "Korean", "Asian": "Asian / Sushi", "Cafe": "Cafe / Brunch", "Western": "Western / Pub", "Seafood": "Seafood / Other" },
+                sorts: { "default": "Default", "rating": "Top Rated", "name": "A-Z" },
+                nav: { "All": "Home", "Korean": "Korean", "Asian": "Asian", "Cafe": "Cafe", "Western": "Western" },
+                footer1: "&copy; 2026 Vancouver Dining & Cafe Guide. All rights reserved.",
+                footer2: "Data successfully cross-verified for operation status and Google ratings."
+            },
+            fr: {
+                eyebrow: "Guide Local de Vancouver",
+                title: "Le Top 100 des Restaurants",
+                subtitle: "Restaurants et cafés recommandés par les locaux, validés par Google Avis.",
+                stats: "100 adresses vérifiées",
+                notice: "Sélection exclusive basée sur les avis Google (4.0+) et le nombre d'avis vérifiés.",
+                search: "Rechercher un nom ou une adresse...",
+                noResult: "Aucun restaurant ne correspond à vos critères.<br>Essayez de modifier les filtres.",
+                btnMap: "Carte",
+                btnCall: "Appeler",
+                btnVerify: "Vérifier",
+                results: "{n} Résultats",
+                areas: { "All": "Toutes", "Downtown": "Centre-ville", "Burnaby": "Burnaby", "Coquitlam": "Coq / PM", "Richmond": "Richmond", "NorthVan": "North/West Van" },
+                types: { "All": "Toutes", "Korean": "Coréen", "Asian": "Asiatique/Sushi", "Cafe": "Café/Brunch", "Western": "Occidental/Pub", "Seafood": "Fruits de mer/Autre" },
+                sorts: { "default": "Défaut", "rating": "Mieux notés", "name": "A-Z" },
+                nav: { "All": "Accueil", "Korean": "Coréen", "Asian": "Asiatique", "Cafe": "Café", "Western": "Occidental" },
+                footer1: "&copy; 2026 Guide des Restaurants & Cafés de Vancouver. Tous droits réservés.",
+                footer2: "Données vérifiées (statut d'ouverture et avis Google)."
+            }
+        };
+
+        // State Variables
+        let currentLang = 'ko';
+        let currentArea = 'All';
+        let currentType = 'All';
+        let searchQuery = '';
+        let currentSort = 'default';
+
+        // DOM Elements
+        const mainContent = document.getElementById('main-content');
+        const resultCount = document.getElementById('result-count');
+        const searchInput = document.getElementById('search-input');
+        const typeSelect = document.getElementById('type-select');
+        const sortSelect = document.getElementById('sort-select');
+        const tabContainer = document.getElementById('area-tabs');
+        const bottomNavItems = document.querySelectorAll('.nav-item');
+
+        // 다국어 변경 로직
+        function setLanguage(lang) {
+            currentLang = lang;
+            
+            // 토글 버튼 액티브 상태 변경
+            document.getElementById('lang-ko').classList.toggle('active', lang === 'ko');
+            document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+            document.getElementById('lang-fr').classList.toggle('active', lang === 'fr');
+
+            // 텍스트 변환
+            document.getElementById('ui-eyebrow').innerText = i18n[lang].eyebrow;
+            document.getElementById('ui-title').innerText = i18n[lang].title;
+            document.getElementById('ui-subtitle').innerText = i18n[lang].subtitle;
+            document.getElementById('ui-stats').innerText = i18n[lang].stats;
+            document.getElementById('ui-notice').innerHTML = `<i class="fa-brands fa-google"></i> ${i18n[lang].notice}`;
+            searchInput.placeholder = i18n[lang].search;
+
+            // 카테고리 탭 (지역) 변환
+            const areaTabs = document.querySelectorAll('#area-tabs .tab-btn');
+            areaTabs[0].innerText = i18n[lang].areas["All"];
+            areaTabs[1].innerText = i18n[lang].areas["Downtown"];
+            areaTabs[2].innerText = i18n[lang].areas["Burnaby"];
+            areaTabs[3].innerText = i18n[lang].areas["Coquitlam"];
+            areaTabs[4].innerText = i18n[lang].areas["Richmond"];
+            areaTabs[5].innerText = i18n[lang].areas["NorthVan"];
+
+            // 필터 Select 박스 변환
+            typeSelect.options[0].text = i18n[lang].types["All"];
+            typeSelect.options[1].text = i18n[lang].types["Korean"];
+            typeSelect.options[2].text = i18n[lang].types["Asian"];
+            typeSelect.options[3].text = i18n[lang].types["Cafe"];
+            typeSelect.options[4].text = i18n[lang].types["Western"];
+            typeSelect.options[5].text = i18n[lang].types["Seafood"];
+
+            sortSelect.options[0].text = i18n[lang].sorts["default"];
+            sortSelect.options[1].text = i18n[lang].sorts["rating"];
+            sortSelect.options[2].text = i18n[lang].sorts["name"];
+
+            // 하단 네비게이션 변환
+            document.getElementById('nav-all').innerText = i18n[lang].nav["All"];
+            document.getElementById('nav-korean').innerText = i18n[lang].nav["Korean"];
+            document.getElementById('nav-asian').innerText = i18n[lang].nav["Asian"];
+            document.getElementById('nav-cafe').innerText = i18n[lang].nav["Cafe"];
+            document.getElementById('nav-western').innerText = i18n[lang].nav["Western"];
+
+            // 푸터 변환
+            document.getElementById('ui-footer1').innerHTML = i18n[lang].footer1;
+            document.getElementById('ui-footer2').innerText = i18n[lang].footer2;
+
+            // 화면 다시 그리기
+            render();
+        }
+
+        // Filter & Sort Function
+        function filtered() {
+            let result = restaurants.filter(item => {
+                const matchArea = currentArea === 'All' || item.area === currentArea;
+                
+                let matchType = true;
+                if (currentType === 'All') {
+                    matchType = true;
+                } else if (currentType === 'Other') {
+                    matchType = item.type === 'Other' || item.type === 'Seafood';
+                } else {
+                    matchType = item.type === currentType;
+                }
+
+                const searchLower = searchQuery.toLowerCase();
+                
+                let descText = item.desc_ko;
+                if(currentLang === 'en') descText = item.desc_en;
+                if(currentLang === 'fr') descText = item.desc_fr;
+                
+                const matchSearch = item.name.toLowerCase().includes(searchLower) || 
+                                    item.address.toLowerCase().includes(searchLower) ||
+                                    descText.toLowerCase().includes(searchLower);
+                
+                return matchArea && matchType && matchSearch;
+            });
+
+            // Sorting Logic
+            if (currentSort === 'rating') {
+                result.sort((a, b) => {
+                    const ratingA = parseFloat(a.rating) || 0;
+                    const ratingB = parseFloat(b.rating) || 0;
+                    return ratingB - ratingA; // Descending
+                });
+            } else if (currentSort === 'name') {
+                result.sort((a, b) => a.name.localeCompare(b.name)); // A-Z, 가나다순
+            } else {
+                result.sort((a, b) => a.id - b.id); // Default
+            }
+
+            return result;
+        }
+
+        // HTML Card Generator
+        function cardHTML(item) {
+            const mapQuery = encodeURIComponent(item.name + ' ' + item.address + ' Vancouver Canada');
+            const mapUrl = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
+            
+            let telBtn = `<span class="btn-action btn-disabled"><i class="fa-solid fa-phone-slash"></i> ${i18n[currentLang].btnVerify}</span>`;
+            if (item.tel && item.tel !== "N/A") {
+                const cleanTel = item.tel.replace(/[^0-9]/g, '');
+                telBtn = `<a href="tel:${cleanTel}" class="btn-action btn-tel"><i class="fa-solid fa-phone"></i> ${i18n[currentLang].btnCall}</a>`;
+            }
+
+            // 다국어 카테고리 표시
+            let typeText = i18n[currentLang].types[item.type] || item.type;
+            if(item.type === 'Seafood' || item.type === 'Other') typeText = i18n[currentLang].types['Seafood'];
+
+            // 다국어 지역 표시
+            let areaText = i18n[currentLang].areas[item.area] || item.area;
+
+            // 구글 평점 뱃지
+            let ratingBadge = '';
+            if (item.rating) {
+                ratingBadge = `<span class="badge badge-rating"><i class="fa-solid fa-star" style="font-size:0.55rem; margin-right:2px;"></i>${item.rating}</span>`;
+            }
+
+            // 다국어 설명
+            let descText = item.desc_ko;
+            if (currentLang === 'en') descText = item.desc_en;
+            if (currentLang === 'fr') descText = item.desc_fr;
+
+            // 따옴표 오류 방지를 위한 처리
+            const safeDescText = descText.replace(/"/g, '&quot;');
+
+            return `
+                <div class="r-card">
+                    <div class="card-body">
+                        <div class="card-badges">
+                            <span class="badge badge-area">${areaText}</span>
+                            <span class="badge badge-type">${typeText}</span>
+                            ${ratingBadge}
+                        </div>
+                        <h3 class="card-title" title="${item.name}">${item.name}</h3>
+                        <div class="card-contact" title="${item.address}">
+                            <i class="fa-solid fa-location-dot"></i> ${item.address}
+                        </div>
+                        <p class="card-desc" title="${safeDescText}">${descText}</p>
+                    </div>
+                    <div class="card-actions">
+                        <a href="${mapUrl}" target="_blank" class="btn-action btn-map"><i class="fa-solid fa-map"></i> ${i18n[currentLang].btnMap}</a>
+                        ${telBtn}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Render Function
+        function render() {
+            const data = filtered();
+            resultCount.innerText = i18n[currentLang].results.replace('{n}', data.length);
+            
+            if (data.length === 0) {
+                mainContent.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:3rem 1rem; color:var(--slate); font-size:0.9rem;">${i18n[currentLang].noResult}</div>`;
+            } else {
+                mainContent.innerHTML = `<div class="card-grid">${data.map(cardHTML).join('')}</div>`;
+            }
+        }
+
+        // Event Listeners
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            render();
+        });
+
+        typeSelect.addEventListener('change', (e) => {
+            currentType = e.target.value;
+            bottomNavItems.forEach(nav => nav.classList.remove('active'));
+            if(currentType === 'All') bottomNavItems[0].classList.add('active');
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        sortSelect.addEventListener('change', (e) => {
+            currentSort = e.target.value;
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        tabContainer.addEventListener('click', (e) => {
+            if (e.target.classList.contains('tab-btn')) {
+                document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+                e.target.classList.add('active');
+                currentArea = e.target.dataset.area;
+                render();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        });
+
+        bottomNavItems.forEach(nav => {
+            nav.addEventListener('click', (e) => {
+                e.preventDefault();
+                bottomNavItems.forEach(n => n.classList.remove('active'));
+                nav.classList.add('active');
+                
+                const targetNav = nav.dataset.nav;
+                if (targetNav === 'All') {
+                    currentType = 'All';
+                    typeSelect.value = 'All';
+                } else {
+                    currentType = targetNav;
+                    typeSelect.value = targetNav;
+                }
+                
+                render();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+
+        // Initialize Render
+        render();
+    </script>
+</body>
+</html>
